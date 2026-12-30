@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>طلبات الفحص IR</title>
+<meta name="theme-color" content="#0F2A47">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="طلبات الفحص">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script src="config.js"></script>
+<script>
+  // لو التطبيق اتفتح من أيقونة الشاشة الرئيسية، يروح للتطبيق على طول
+  (function () {
+    var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+    if (standalone || /[?&]app=1/.test(location.search)) location.replace(window.APP_CONFIG.appUrl);
+  })();
+</script>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:#0F2A47;color:#fff;font-family:Tahoma,'Segoe UI',sans-serif;display:flex;align-items:center;justify-content:center;padding:24px}
+  .box{max-width:420px;width:100%;text-align:center}
+  img{width:120px;height:120px;border-radius:28px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+  h1{font-size:24px;margin:18px 0 6px}
+  p{opacity:.85;line-height:1.8;margin:0 0 18px;font-size:15px}
+  button,a.btn{display:block;width:100%;border:0;border-radius:14px;padding:16px;font:inherit;font-weight:700;font-size:17px;cursor:pointer;text-decoration:none;margin-top:12px}
+  .pri{background:#F59E0B;color:#1F1300}
+  .sec{background:rgba(255,255,255,.12);color:#fff}
+  .steps{background:rgba(255,255,255,.1);border-radius:14px;padding:14px 16px;text-align:right;line-height:2;font-size:15px;margin-top:12px;display:none}
+  .ok{display:none;background:#16A34A;border-radius:14px;padding:14px;margin-top:12px}
+</style>
+</head>
+<body>
+<div class="box">
+  <img src="icon-512.png" alt="">
+  <h1 id="nm">طلبات الفحص IR</h1>
+  <p>ثبّت التطبيق على الشاشة الرئيسية علشان تفتحه بدوسة واحدة.</p>
+  <button id="inst" class="pri" style="display:none">📲 تثبيت التطبيق</button>
+  <div id="ok" class="ok">التطبيق اتثبت. افتحه من الأيقونة اللي على الشاشة الرئيسية.</div>
+  <div id="ios" class="steps">على الآيفون:<br>1. دوس على زرار المشاركة <b>⬆️</b> تحت.<br>2. اختار <b>إضافة إلى الشاشة الرئيسية</b>.<br>3. دوس <b>إضافة</b>.</div>
+  <div id="man" class="steps">لو زرار التثبيت مش ظاهر:<br>1. دوس على <b>⋮</b> فوق في المتصفح.<br>2. اختار <b>تثبيت التطبيق</b> أو <b>إضافة إلى الشاشة الرئيسية</b>.</div>
+  <a id="open" class="btn sec" href="#">افتح التطبيق من غير تثبيت</a>
+</div>
+<script>
+  var C = window.APP_CONFIG;
+  document.getElementById('nm').textContent = C.appName;
+  document.getElementById('open').href = C.appUrl;
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  var ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  var deferred = null, btn = document.getElementById('inst');
+  if (ios) document.getElementById('ios').style.display = 'block';
+  else setTimeout(function () { if (!deferred) document.getElementById('man').style.display = 'block'; }, 2500);
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault(); deferred = e; btn.style.display = 'block';
+    document.getElementById('man').style.display = 'none';
+  });
+  btn.addEventListener('click', function () {
+    if (!deferred) return;
+    deferred.prompt();
+    deferred.userChoice.then(function () { deferred = null; btn.style.display = 'none'; });
+  });
+  window.addEventListener('appinstalled', function () {
+    btn.style.display = 'none'; document.getElementById('man').style.display = 'none';
+    document.getElementById('ok').style.display = 'block';
+  });
+</script>
+</body>
+</html>
